@@ -162,6 +162,18 @@ describe("runPipCommand environment variable handling", () => {
     );
   });
 
+  it("should use a different config file for each run, even in the same millisecond", async (t) => {
+    t.mock.method(Date, "now", () => 1700000000000);
+
+    await runPip("pip3", ["install", "requests"]);
+    const firstConfig = capturedArgs.options.env.PIP_CONFIG_FILE;
+    await runPip("pip3", ["install", "requests"]);
+    const secondConfig = capturedArgs.options.env.PIP_CONFIG_FILE;
+
+    assert.ok(firstConfig);
+    assert.notStrictEqual(firstConfig, secondConfig);
+  });
+
   it("should set PIP_CERT env var and create config file", async () => {
     const res = await runPip("pip3", ["install", "requests"]);
     assert.strictEqual(res.status, 0);

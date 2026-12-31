@@ -5,6 +5,7 @@ import { getCombinedCaBundlePath } from "../../registryProxy/certBundle.js";
 import { PIP_COMMAND, PIP3_COMMAND, PYTHON_COMMAND, PYTHON3_COMMAND } from "./pipSettings.js";
 import fs from "node:fs/promises";
 import fsSync from "node:fs";
+import { randomUUID } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import ini from "ini";
@@ -123,7 +124,7 @@ export async function runPip(command, args) {
     const proxy = env.GLOBAL_AGENT_HTTP_PROXY || env.HTTPS_PROXY || env.HTTP_PROXY || '';
 
     const tmpDir = os.tmpdir();
-    const pipConfigPath = path.join(tmpDir, `safe-chain-pip-${Date.now()}.ini`);
+    const pipConfigPath = path.join(tmpDir, `safe-chain-pip-${randomUUID()}.ini`);
     let cleanupConfigPath = null; // Track temp file for cleanup
 
     if (isConfigRelatedCommand) {

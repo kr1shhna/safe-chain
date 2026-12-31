@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import tls from "node:tls";
-import { X509Certificate } from "node:crypto";
+import { randomUUID, X509Certificate } from "node:crypto";
 import { getCaCertPath } from "./certUtils.js";
 import { ui } from "../environment/userInteraction.js";
 import { mozillaCaBundle } from "./mozillaCaBundle.js";
@@ -101,7 +101,8 @@ export function getCombinedCaBundlePath() {
   }
 
   const combined = parts.filter(Boolean).join("\n");
-  bundlePath = path.join(os.tmpdir(), `safe-chain-ca-bundle-${Date.now()}.pem`);
+  // The name has to be unique, other safe-chain processes delete their own bundle when they finish
+  bundlePath = path.join(os.tmpdir(), `safe-chain-ca-bundle-${randomUUID()}.pem`);
   fs.writeFileSync(bundlePath, combined, { encoding: "utf8" });
   return bundlePath;
 }

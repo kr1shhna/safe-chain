@@ -77,6 +77,24 @@ describe("certBundle.getCombinedCaBundlePath", () => {
   });
 });
 
+describe("certBundle.cleanupCertBundle", () => {
+  it("does not delete the bundle of another process started in the same millisecond", async (t) => {
+    t.mock.method(Date, "now", () => 1700000000000);
+
+    // The query gives each import its own module state, like two separate processes
+    const first = await import("./certBundle.js?process=1");
+    const second = await import("./certBundle.js?process=2");
+    first.getCombinedCaBundlePath();
+    const secondPath = second.getCombinedCaBundlePath();
+
+    first.cleanupCertBundle();
+    assert.ok(fs.existsSync(secondPath), "Bundle of the second process should still exist");
+
+    second.cleanupCertBundle();
+    assert.ok(!fs.existsSync(secondPath), "Bundle should be removed by its own process");
+  });
+});
+
 describe("certBundle.getCombinedCaBundlePath with user certs", () => {
   beforeEach(() => {
     mock.restoreAll();
